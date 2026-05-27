@@ -1,6 +1,10 @@
 name: hello
 functions:
   helloWorld:
-    path: hello.ts:helloWorld
+    path: src/hello.ts:helloWorld
     command:
       name: "Say hello"
+  insert_timestamp:
+    path: src/hello.ts:insert_timestamp
+    command:
+      name: "Clusterline: Insert Timestamp"
