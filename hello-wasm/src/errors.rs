@@ -1,11 +1,17 @@
 error_set::error_set!(
     /// General error of the SilverBulletSysCalls module.
     SilverBulletSysCallsError :=
-        SilverBulletSysCallsInternalError
+        SBPlugApiInternalError
 
     /// This error only occurs if the module has a bug.
-    SilverBulletSysCallsInternalError :=
-        JsValueConvertError
+    SBPlugApiInternalError := {
+        SBPathCreateError,
+
+        #[display("failed to convert value to {ty}")]
+        SBPlugApiCallsInternalTypeConvertError{ty: &'static str},
+    }
+        || JsValueConvertError
+        || PageMetaConvertError
 
     PageMetaConvertError := {
         #[display("Expected a correct ReadWriteStatus value but got {value}")]
@@ -18,9 +24,12 @@ error_set::error_set!(
 
         #[display("failed to convert JsValue to {ty}")]
         JsValueConvertTypeError{ty: &'static str},
+
+        #[display("failed to convert JsValue to {ty} with message {message}")]
+        JsValueConvertTryFromError{ty: &'static str, message: String},
     }
 
 );
 
-pub type SilverBulletSysCallsInternalResult<T> = Result<T, SilverBulletSysCallsInternalError>;
+pub type SBPlugapiInternalResult<T> = Result<T, SBPlugApiInternalError>;
 pub type JsValueConvertResult<T> = Result<T, JsValueConvertError>;

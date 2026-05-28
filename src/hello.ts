@@ -1,15 +1,14 @@
 import { editor } from "@silverbulletmd/silverbullet/syscalls";
 
 import wasmAsUtf8Array from "../hello-wasm/pkg/wasm_bytes.js";
-import { initSync, calc, greet } from "../hello-wasm/pkg/hello_wasm.js";
+import { initSync, greet } from "../hello-wasm/pkg/hello_wasm.js";
 
 export async function helloWorld() {
-  await editor.flashNotification("It is you typescript...");
+  await editor.flashNotification("(C) It is you typescript...");
 
   initSync({ module: wasmAsUtf8Array });
-  // await editor.flashNotification(`The answer is ${calc(2, 9)}`);
 
-  greet();
+  await greet();
 }
 
 // From https://www.webdevtutor.net/blog/typescript-get-week-number

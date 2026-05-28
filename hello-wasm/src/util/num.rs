@@ -239,6 +239,16 @@ pub fn try_convert_f64_to_i64(value: f64) -> Option<i64> {
 
 }
 
+pub fn try_convert_f64_to_u64(value: f64) -> Option<u64> {
+    let value_i64 = try_convert_f64_to_i64(value)?;
+
+    if value_i64 < 0 {
+        None
+    } else {
+        Some(value_i64 as u64)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
