@@ -4,13 +4,12 @@ mod silverbullet_plug_api;
 
 use wasm_bindgen::prelude::*;
 
-use crate::silverbullet_plug_api::{editor::flash_notification, types::NotificationType};
-
+use crate::silverbullet_plug_api::{editor::flash_notification, types::index::NotificationType};
 
 
 #[wasm_bindgen]
 pub async fn greet() {
-    flash_notification("Come on", NotificationType::Info).await;
+    flash_notification("Hello Rust!", NotificationType::Info).await;
 }
 
 #[wasm_bindgen]

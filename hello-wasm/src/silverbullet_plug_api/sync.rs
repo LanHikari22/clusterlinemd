@@ -29,3 +29,25 @@ mod imported {
         pub async fn performSpaceSync() -> f64;
     }
 }
+
+/**
+ * Checks if an initial sync has completed
+ */
+pub async fn has_initial_sync_completed() -> bool {
+    imported::hasInitialSyncCompleted().await
+}
+
+/**
+ * Syncs a file immediately. Sync would happen automatically, but this prioritizes the file.
+ * @param path the path to the file to sync
+ */
+pub async fn perform_file_sync(path: &str) {
+    imported::performFileSync(path).await
+}
+
+/**
+ * Performs an immediate full sync.
+ */
+pub async fn perform_space_sync() -> f64 {
+    imported::performSpaceSync().await
+}

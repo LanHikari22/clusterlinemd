@@ -14,6 +14,5 @@ pub mod mq;
 pub mod shell;
 pub mod space;
 pub mod sync;
-pub mod syscall;
 pub mod system;
 pub mod types;

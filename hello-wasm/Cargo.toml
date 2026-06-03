@@ -12,8 +12,6 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 wasm-bindgen = "0.2.84"
-serde = { version = "1.0", features = ["derive"] }
-serde-wasm-bindgen = "0.4"
 
 # The `console_error_panic_hook` crate provides better debugging of panics by
 # logging them with `console.error`. This is great for development, but requires
@@ -22,9 +20,11 @@ serde-wasm-bindgen = "0.4"
 console_error_panic_hook = { version = "0.1.7", optional = true }
 js-sys = "0.3.99"
 wasm-bindgen-futures = "0.4.72"
-strum = { version = "0.28.0", features = ["strum_macros"] }
+strum = { version = "0.28.0", features = ["derive", "strum_macros"] }
 strum_macros = "0.28.0"
 error_set = "0.9.1"
+tap = "1.0.1"
+web-sys = { version = "0.3.99", features = ["Blob"] }
 
 [dev-dependencies]
 wasm-bindgen-test = "0.3.34"
