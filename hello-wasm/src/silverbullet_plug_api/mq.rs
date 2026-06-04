@@ -7,7 +7,10 @@
 use tap::prelude::*;
 use wasm_bindgen::JsValue;
 
-use crate::{errors::inv, silverbullet_plug_api::types::datastore::MQStats, util::js_value_conv::{js_value_try_convert_from, js_value_try_convert_to}};
+use crate::{
+    errors::inv, silverbullet_plug_api::types::datastore::MQStats,
+    util::js_value_conv::js_value_try_convert_from,
+};
 
 mod imported {
     use wasm_bindgen::prelude::*;
@@ -15,27 +18,21 @@ mod imported {
     #[wasm_bindgen(module = "@silverbulletmd/silverbullet/syscalls")]
     extern "C" {
         #[wasm_bindgen(js_namespace = "mq")]
-        pub async fn send(queue: &str, body: JsValue);
+        pub fn send(queue: &str, body: JsValue) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "mq")]
-        pub async fn batchSend(queue: &str, bodies: Vec<JsValue>);
+        pub fn batchSend(queue: &str, bodies: Vec<JsValue>) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "mq")]
-        pub async fn flushQueue(queue: &str);
+        pub fn flushQueue(queue: &str) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "mq")]
-        pub async fn flushAllQueues();
+        pub fn flushAllQueues() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "mq")]
-        pub async fn ack(queue: &str, id: &str);
+        pub fn ack(queue: &str, id: &str) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "mq")]
-        pub async fn batchAck(queue: &str, ids: Vec<String>);
+        pub fn batchAck(queue: &str, ids: Vec<String>) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "mq")]
-        pub async fn getQueueStats(opt_queue: Option<String>) -> JsValue;
-
-        /**
-         * Waits for a queue to become empty.
-         * @param queue the name of the queue
-         */
+        pub fn getQueueStats(opt_queue: Option<String>) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "mq")]
-        pub async fn awaitEmptyQueue(queue: &str);
-
+        pub fn awaitEmptyQueue(queue: &str) -> js_sys::Promise<()>;
     }
 }
 
@@ -45,7 +42,7 @@ mod imported {
  * @param body the body of the message to send
  */
 pub async fn send(queue: &str, body: JsValue) {
-    imported::send(queue, body).await
+    imported::send(queue, body).await.unwrap()
 }
 
 /**
@@ -54,7 +51,7 @@ pub async fn send(queue: &str, body: JsValue) {
  * @param bodies the bodies of the messages to send
  */
 pub async fn batch_send(queue: &str, bodies: Vec<JsValue>) {
-    imported::batchSend(queue, bodies).await
+    imported::batchSend(queue, bodies).await.unwrap()
 }
 
 /**
@@ -62,14 +59,14 @@ pub async fn batch_send(queue: &str, bodies: Vec<JsValue>) {
  * @param queue the name of the queue to subscribe to
  */
 pub async fn flush_queue(queue: &str) {
-    imported::flushQueue(queue).await
+    imported::flushQueue(queue).await.unwrap()
 }
 
 /**
  * Flushes all messages from all queues.
  */
 pub async fn flush_all_queues() {
-    imported::flushAllQueues().await
+    imported::flushAllQueues().await.unwrap()
 }
 
 /**
@@ -78,7 +75,7 @@ pub async fn flush_all_queues() {
  * @param id the id of the message to acknowledge
  */
 pub async fn ack(queue: &str, id: &str) {
-    imported::ack(queue, id).await
+    imported::ack(queue, id).await.unwrap()
 }
 
 /**
@@ -87,24 +84,24 @@ pub async fn ack(queue: &str, id: &str) {
  * @param ids the ids of the messages to acknowledge
  */
 pub async fn batch_ack(queue: &str, ids: Vec<String>) {
-    imported::batchAck(queue, ids).await
+    imported::batchAck(queue, ids).await.unwrap()
 }
-
 
 /**
  * Retrieves stats on a particular queue.
  * @param opt_queue the name of the queue, if available
  */
 pub async fn get_queue_stats(opt_queue: Option<String>) -> MQStats {
-    imported::getQueueStats(opt_queue).await
+    imported::getQueueStats(opt_queue)
+        .await
+        .unwrap()
         .pipe(|jv| inv(js_value_try_convert_from(&jv)))
 }
-
 
 /**
  * Waits for a queue to become empty.
  * @param queue the name of the queue
  */
 pub async fn await_empty_queue(queue: &str) {
-    imported::awaitEmptyQueue(queue).await
+    imported::awaitEmptyQueue(queue).await.unwrap()
 }

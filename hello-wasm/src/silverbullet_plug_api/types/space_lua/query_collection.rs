@@ -7,7 +7,7 @@ use wasm_bindgen::JsValue;
 
 use crate::{
     errors::JsValueTryConvertFromError,
-    util::{basic_types::Unit, js_value_conv::{JsValueTryConvertFrom, JsValueTryConvertTo, as_str_lower, js_value_try_convert_to, try_get_jsvalue_prop}},
+    util::{js_value_conv::{JsValueTryConvertFrom, JsValueTryConvertTo, as_str_lower, js_value_try_convert_to, try_get_jsvalue_prop}},
 };
 
 use tap::prelude::*;

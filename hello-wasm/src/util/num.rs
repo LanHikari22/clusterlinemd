@@ -48,7 +48,7 @@ impl From<f64> for DecodedF64Value {
         // println!("S: 0x{sign:X}");
         // println!("(/ From<f64> for DecodedF64Value)");
 
-        /// TODO: rewrite with shift
+        // TODO: rewrite with shift
         if biased_exp == 2u64.pow(w) - 1 {
             if significand == 0 {
                 if sign == 0 {
@@ -145,7 +145,7 @@ pub fn try_convert_f64_to_i64(value: f64) -> Option<i64> {
             let e_min_bias = biased_exp - bias;
             let a = 1i32 - (p as i32) + e_min_bias;
 
-            /// TODO: rewrite with shifts instead
+            // TODO: rewrite with shifts instead
             if e_min_bias >= 0 {
                 let pow1 = 2u64.pow(e_min_bias as u32);
                 println!("E - bias:       {e_min_bias}");

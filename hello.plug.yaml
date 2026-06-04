@@ -1,5 +1,10 @@
 name: hello
 functions:
+  make_note_link_absolute:
+    path: src/hello.ts:ts_make_note_link_absolute
+    command:
+      name: "Make note link absolute"
+
   helloWorld:
     path: src/hello.ts:helloWorld
     command:

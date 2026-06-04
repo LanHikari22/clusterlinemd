@@ -10,9 +10,12 @@ mod imported {
     #[wasm_bindgen(module = "@silverbulletmd/silverbullet/syscalls")]
     extern "C" {
         #[wasm_bindgen(js_namespace = "jsonschema")]
-        pub async fn validateObject(schema: &JsValue, object: &JsValue) -> Option<String>;
+        pub fn validateObject(
+            schema: &JsValue,
+            object: &JsValue,
+        ) -> js_sys::Promise<Option<String>>;
         #[wasm_bindgen(js_namespace = "jsonschema")]
-        pub async fn validateSchema(schema: &JsValue) -> Option<String>;
+        pub fn validateSchema(schema: &JsValue) -> js_sys::Promise<Option<String>>;
     }
 }
 
@@ -22,7 +25,7 @@ mod imported {
  * @param object the JSON object to validate
  */
 pub async fn validate_object(schema: &JsValue, object: &JsValue) -> Result<(), String> {
-    match imported::validateObject(schema, object).await {
+    match imported::validateObject(schema, object).await.unwrap() {
         Some(e) => Err(e),
         None => Ok(()),
     }
@@ -33,7 +36,7 @@ pub async fn validate_object(schema: &JsValue, object: &JsValue) -> Result<(), S
  * @returns an error message if the schema is invalid, or undefined if it is valid
  */
 pub async fn validate_schema(schema: &JsValue) -> Result<(), String> {
-    match imported::validateSchema(schema).await {
+    match imported::validateSchema(schema).await.unwrap() {
         Some(e) => Err(e),
         None => Ok(()),
     }

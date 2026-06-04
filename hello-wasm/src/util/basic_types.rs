@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 //! Basic constrained types
 //! For example U32NZ does not allow 0 for a u32.
 
@@ -24,15 +25,15 @@ impl U32Nz {
 }
 
 /// Numbers 0 to m, non-inclusive.
-pub struct FinU32<const m: u32> {
+pub struct FinU32<const M: u32> {
     pub data: u32,
     _private: (),
 }
 
-impl<const m: u32> FinU32<m> {
-    pub fn create(data: u32) -> Result<FinU32<m>, FinU32Error> {
-        if data >= m {
-            Err(FinU32Error::Fin32Error { data, m })
+impl<const M: u32> FinU32<M> {
+    pub fn create(data: u32) -> Result<FinU32<M>, FinU32Error> {
+        if data >= M {
+            Err(FinU32Error::Fin32Error { data, m: M })
         } else {
             Ok(FinU32 { data, _private: () })
         }
@@ -40,15 +41,15 @@ impl<const m: u32> FinU32<m> {
 }
 
 /// Numbers 1 to m, non-inclusive.
-pub struct FinU32Nz<const m: u32> {
+pub struct FinU32Nz<const M: u32> {
     pub data: u32,
     _private: (),
 }
 
-impl<const m: u32> FinU32Nz<m> {
-    pub fn create(data: u32) -> Result<FinU32Nz<m>, FinU32NzError> {
-        if data < 1 || data >= m {
-            Err(FinU32NzError::Fin32NzError { data, m })
+impl<const M: u32> FinU32Nz<M> {
+    pub fn create(data: u32) -> Result<FinU32Nz<M>, FinU32NzError> {
+        if data < 1 || data >= M {
+            Err(FinU32NzError::Fin32NzError { data, m: M })
         } else {
             Ok(FinU32Nz { data, _private: () })
         }
@@ -56,15 +57,15 @@ impl<const m: u32> FinU32Nz<m> {
 }
 
 /// Numbers 1 to m, inclusive.
-pub struct FinU32NzInc<const m: u32> {
+pub struct FinU32NzInc<const M: u32> {
     pub data: u32,
     _private: (),
 }
 
-impl<const m: u32> FinU32NzInc<m> {
-    pub fn create(data: u32) -> Result<FinU32NzInc<m>, FinU32NzIncError> {
-        if data < 1 || data > m {
-            Err(FinU32NzIncError::Fin32NzIncError { data, m })
+impl<const M: u32> FinU32NzInc<M> {
+    pub fn create(data: u32) -> Result<FinU32NzInc<M>, FinU32NzIncError> {
+        if data < 1 || data > M {
+            Err(FinU32NzIncError::Fin32NzIncError { data, m: M })
         } else {
             Ok(FinU32NzInc { data, _private: () })
         }

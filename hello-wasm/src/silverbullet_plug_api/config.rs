@@ -9,7 +9,9 @@ use wasm_bindgen::JsValue;
 use tap::prelude::*;
 
 use crate::{
-    errors::inv, silverbullet_plug_api::types::index::CategoryDefinition, util::js_value_conv::{js_value_try_convert_from, js_value_try_convert_to}
+    errors::inv,
+    silverbullet_plug_api::types::index::CategoryDefinition,
+    util::js_value_conv::{js_value_try_convert_from, js_value_try_convert_to},
 };
 
 mod imported {
@@ -18,23 +20,23 @@ mod imported {
     #[wasm_bindgen(module = "@silverbulletmd/silverbullet/syscalls")]
     extern "C" {
         #[wasm_bindgen(js_namespace = "config")]
-        pub async fn get(path: Vec<String>, defaultValue: JsValue) -> JsValue;
+        pub fn get(path: Vec<String>, defaultValue: JsValue) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "config")]
-        pub async fn set(path: &str, value: JsValue);
+        pub fn set(path: &str, value: JsValue) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "config")]
-        pub async fn insert(path: Vec<String>, value: JsValue);
+        pub fn insert(path: Vec<String>, value: JsValue) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "config")]
-        pub async fn has(path: Vec<String>) -> bool;
+        pub fn has(path: Vec<String>) -> js_sys::Promise<bool>;
         #[wasm_bindgen(js_namespace = "config")]
-        pub async fn define(key: Vec<String>, schema: JsValue);
+        pub fn define(key: Vec<String>, schema: JsValue) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "config")]
-        pub async fn defineCategory(definition: JsValue);
+        pub fn defineCategory(definition: JsValue) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "config")]
-        pub async fn getValues() -> JsValue;
+        pub fn getValues() -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "config")]
-        pub async fn getSchemas() -> JsValue;
+        pub fn getSchemas() -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "config")]
-        pub async fn getCategories() -> JsValue;
+        pub fn getCategories() -> js_sys::Promise<JsValue>;
     }
 }
 
@@ -45,28 +47,28 @@ mod imported {
  * @returns The value at the path, or the default value
  */
 pub async fn get(path: Vec<String>, default_value: JsValue) -> JsValue {
-    imported::get(path, default_value).await
+    imported::get(path, default_value).await.unwrap()
 }
 /**
  * Sets a config value by path
  * @param path The path to set the value at, supports dot notation (e.g. "foo.bar.baz")
  */
 pub async fn set(path: &str, value: JsValue) {
-    imported::set(path, value).await
+    imported::set(path, value).await.unwrap()
 }
 /**
  * Inserts a config value into an array
  * @param path The path to insert at, supports dot notation (e.g. "foo.bar.baz")
  */
 pub async fn insert(path: Vec<String>, value: JsValue) {
-    imported::insert(path, value).await
+    imported::insert(path, value).await.unwrap()
 }
 /**
  * Checks if a config path exists.
  * @param path The path to check, supports dot notation (e.g. "foo.bar.baz")
  */
 pub async fn has(path: Vec<String>) -> bool {
-    imported::has(path).await
+    imported::has(path).await.unwrap()
 }
 
 /**
@@ -76,7 +78,7 @@ pub async fn has(path: Vec<String>) -> bool {
  * @param schema The JSON schema to validate against
  */
 pub async fn define(key: Vec<String>, schema: JsValue) {
-    imported::define(key, schema).await
+    imported::define(key, schema).await.unwrap()
 }
 
 /**
@@ -88,15 +90,18 @@ pub async fn define(key: Vec<String>, schema: JsValue) {
 pub async fn define_category(definition: CategoryDefinition) {
     imported::defineCategory(inv(js_value_try_convert_to(definition)))
         .await
+        .unwrap()
 }
 
 /**
  * Gets all config values as a single object.
  */
 pub async fn get_values() -> HashMap<String, JsValue> {
-    imported::getValues()
-        .await
-        .pipe(|value: JsValue| inv(js_value_try_convert_from::<HashMap<String, JsValue>>(&value)))
+    imported::getValues().await.unwrap().pipe(|value: JsValue| {
+        inv(js_value_try_convert_from::<HashMap<String, JsValue>>(
+            &value,
+        ))
+    })
 }
 
 /**
@@ -105,7 +110,12 @@ pub async fn get_values() -> HashMap<String, JsValue> {
 pub async fn get_schemas() -> HashMap<String, JsValue> {
     imported::getSchemas()
         .await
-        .pipe(|value: JsValue| inv(js_value_try_convert_from::<HashMap<String, JsValue>>(&value)))
+        .unwrap()
+        .pipe(|value: JsValue| {
+            inv(js_value_try_convert_from::<HashMap<String, JsValue>>(
+                &value,
+            ))
+        })
 }
 /**
  * Gets all registered UI categories for the configuration manager.
@@ -113,5 +123,10 @@ pub async fn get_schemas() -> HashMap<String, JsValue> {
 pub async fn get_categories() -> HashMap<String, CategoryDefinition> {
     imported::getCategories()
         .await
-        .pipe(|value: JsValue| inv(js_value_try_convert_from::<HashMap<String, CategoryDefinition>>(&value)))
+        .unwrap()
+        .pipe(|value: JsValue| {
+            inv(js_value_try_convert_from::<
+                HashMap<String, CategoryDefinition>,
+            >(&value))
+        })
 }

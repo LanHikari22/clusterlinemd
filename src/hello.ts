@@ -1,10 +1,19 @@
 import { editor } from "@silverbulletmd/silverbullet/syscalls";
 
 import wasmAsUtf8Array from "../hello-wasm/pkg/wasm_bytes.js";
-import { initSync, greet } from "../hello-wasm/pkg/hello_wasm.js";
+import { initSync, greet, make_note_link_absolute } from "../hello-wasm/pkg/hello_wasm.js";
+
+export async function ts_make_note_link_absolute() {
+  initSync({ module: wasmAsUtf8Array });
+
+  await editor.flashNotification("(8) It is you typescript...");
+
+  await make_note_link_absolute();
+}
 
 export async function helloWorld() {
-  await editor.flashNotification("(C) It is you typescript...");
+  // await editor.flashNotification("(0) Command: helloWorld");
+  console.log("(0) Command: helloWorld");
 
   initSync({ module: wasmAsUtf8Array });
 

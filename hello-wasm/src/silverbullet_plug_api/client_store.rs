@@ -13,14 +13,13 @@ mod imported {
     #[wasm_bindgen(module = "@silverbulletmd/silverbullet/syscalls")]
     extern "C" {
         #[wasm_bindgen(js_namespace = "client_store")]
-        pub async fn set(key: &str, value: JsValue);
+        pub fn set(key: &str, value: JsValue) -> js_sys::Promise<()>;
 
         #[wasm_bindgen(js_namespace = "client_store")]
-        pub async fn get(key: &str) -> JsValue;
+        pub fn get(key: &str) -> js_sys::Promise<JsValue>;
 
         #[wasm_bindgen(js_namespace = "client_store")]
-        pub async fn del(key: &str);
-
+        pub fn del(key: &str) -> js_sys::Promise<()>;
     }
 }
 
@@ -30,7 +29,7 @@ mod imported {
  * @param value the value to set
  */
 pub async fn set(key: &str, value: JsValue) {
-    imported::set(key, value).await
+    imported::set(key, value).await.unwrap()
 }
 
 /**
@@ -38,7 +37,7 @@ pub async fn set(key: &str, value: JsValue) {
  * @param key the key to get
  */
 pub async fn get(key: &str) -> JsValue {
-    imported::get(key).await
+    imported::get(key).await.unwrap()
 }
 
 /**
@@ -46,5 +45,5 @@ pub async fn get(key: &str) -> JsValue {
  * @param key the key to delete
  */
 pub async fn del(key: &str) {
-    imported::del(key).await
+    imported::del(key).await.unwrap()
 }

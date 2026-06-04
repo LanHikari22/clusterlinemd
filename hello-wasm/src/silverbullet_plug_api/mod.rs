@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 pub mod asset;
 pub mod client_store;
 pub mod code_widget;

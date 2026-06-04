@@ -8,10 +8,10 @@ edition = "2018"
 crate-type = ["cdylib", "rlib"]
 
 [features]
-#default = ["console_error_panic_hook"]
+default = ["console_error_panic_hook"]
 
 [dependencies]
-wasm-bindgen = "0.2.84"
+wasm-bindgen = "0.2.122"
 
 # The `console_error_panic_hook` crate provides better debugging of panics by
 # logging them with `console.error`. This is great for development, but requires
@@ -27,7 +27,7 @@ tap = "1.0.1"
 web-sys = { version = "0.3.99", features = ["Blob"] }
 
 [dev-dependencies]
-wasm-bindgen-test = "0.3.34"
+wasm-bindgen-test = "0.3.72"
 
 [profile.release]
 # Tell `rustc` to optimize for small code size.

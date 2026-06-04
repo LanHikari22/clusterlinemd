@@ -8,7 +8,7 @@ mod imported {
     #[wasm_bindgen(module = "@silverbulletmd/silverbullet/syscalls")]
     extern "C" {
         #[wasm_bindgen(js_namespace = "code_widget")]
-        pub async fn refreshAll();
+        pub fn refreshAll() -> js_sys::Promise<()>;
     }
 }
 
@@ -16,5 +16,5 @@ mod imported {
  * Refreshes all code widgets on the page that support it.
  */
 pub async fn refresh_all() {
-    imported::refreshAll().await
+    imported::refreshAll().await.unwrap()
 }

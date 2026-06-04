@@ -1,4 +1,4 @@
-use std::{collections::HashMap, convert::{TryFrom, TryInto}};
+use std::{collections::HashMap, convert::{TryInto}};
 
 use wasm_bindgen::JsValue;
 
@@ -342,6 +342,7 @@ pub fn js_value_convert_error<T>() -> JsValueTryConvertFromError {
 
 /// It is best to use TryFrom directly for custom types with custom errors, since this requires
 /// converting the errors to string
+#[allow(dead_code)]
 pub fn js_value_try_from<T>(value: &JsValue) -> JsValueTryConvertFromResult<T>
 where
     T: std::convert::TryFrom<JsValue>,

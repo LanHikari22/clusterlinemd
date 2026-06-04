@@ -20,7 +20,7 @@ use crate::{
             js_value_try_convert_from, js_value_try_convert_to,
             js_value_try_convert_to_and_keep_opt, JsValueTryConvertFrom, JsValueTryConvertTo,
         },
-        utils::comp,
+        util::comp,
     },
 };
 
@@ -30,31 +30,31 @@ mod imported {
     #[wasm_bindgen(module = "@silverbulletmd/silverbullet/syscalls")]
     extern "C" {
         #[wasm_bindgen(js_namespace = "datastore")]
-        pub async fn set(key: Vec<String>, value: &JsValue);
+        pub fn set(key: Vec<String>, value: &JsValue) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "datastore")]
-        pub async fn batchSet(kvs: &[JsValue]);
+        pub fn batchSet(kvs: &[JsValue]) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "datastore")]
-        pub async fn get(key: Vec<String>) -> Option<JsValue>;
+        pub fn get(key: Vec<String>) -> js_sys::Promise<Option<JsValue>>;
         #[wasm_bindgen(js_namespace = "datastore")]
-        pub async fn batchGet(keys: &[JsValue]) -> Vec<JsValue>;
+        pub fn batchGet(keys: &[JsValue]) -> js_sys::Promise<Vec<JsValue>>;
         #[wasm_bindgen(js_namespace = "datastore")]
-        pub async fn del(key: Vec<String>);
+        pub fn del(key: Vec<String>) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "datastore")]
-        pub async fn batchDel(keys: &[JsValue]);
+        pub fn batchDel(keys: &[JsValue]) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "datastore")]
-        pub async fn query(options: JsValue) -> Vec<JsValue>;
+        pub fn query(options: JsValue) -> js_sys::Promise<Vec<JsValue>>;
         #[wasm_bindgen(js_namespace = "datastore")]
-        pub async fn queryLua(
+        pub fn queryLua(
             prefix: Vec<String>,
             query: JsValue,
             opt_scope_variables: Option<JsValue>,
-        ) -> Vec<JsValue>;
+        ) -> js_sys::Promise<Vec<JsValue>>;
         #[wasm_bindgen(js_namespace = "datastore")]
-        pub async fn batchDeletePrefix(prefix: Vec<String>);
+        pub fn batchDeletePrefix(prefix: Vec<String>) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "datastore")]
-        pub async fn queryDelete(query: JsValue, opt_variables: Option<JsValue>);
+        pub fn queryDelete(query: JsValue, opt_variables: Option<JsValue>) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "datastore")]
-        pub async fn listFunctions() -> Vec<String>;
+        pub fn listFunctions() -> js_sys::Promise<Vec<String>>;
     }
 }
 
@@ -64,7 +64,9 @@ mod imported {
  * @param value the value to set
  */
 pub async fn set<T: JsValueTryConvertTo>(key: Vec<String>, value: T) {
-    imported::set(key, &inv(js_value_try_convert_to(value))).await
+    imported::set(key, &inv(js_value_try_convert_to(value)))
+        .await
+        .unwrap()
 }
 
 /**
@@ -84,7 +86,7 @@ pub async fn batch_set<T: JsValueTryConvertTo>(kvs: Vec<KV<T>>) {
         })
         .collect::<Vec<_>>();
 
-    imported::batchSet(&raw_kvs).await
+    imported::batchSet(&raw_kvs).await.unwrap()
 }
 
 /// Gets a value from the key value store.
@@ -98,7 +100,7 @@ pub async fn get<T: JsValueTryConvertFrom>(
     // js_value_try_convert_to is not longer under invariant conditions, as the user supplied value T
     // may not match the schema expected from javascript.
 
-    let opt_value = imported::get(key).await;
+    let opt_value = imported::get(key).await.unwrap();
 
     if let Some(jv) = opt_value {
         Ok(Some(js_value_try_convert_from(&jv)?))
@@ -122,6 +124,7 @@ pub async fn batch_get<T: JsValueTryConvertFrom>(
 
     imported::batchGet(&raw_keys)
         .await
+        .unwrap()
         .into_iter()
         .map(|value| {
             let opt_jv = inv(js_value_try_convert_from(&value));
@@ -137,7 +140,7 @@ pub async fn batch_get<T: JsValueTryConvertFrom>(
  * Deletes a value from the key value store.
  */
 pub async fn del(key: Vec<String>) {
-    imported::del(key).await
+    imported::del(key).await.unwrap()
 }
 
 /**
@@ -150,7 +153,7 @@ pub async fn batch_del(keys: Vec<Vec<String>>) {
         .map(|multk| multk.into())
         .collect::<Vec<_>>();
 
-    imported::batchDel(&raw_keys).await
+    imported::batchDel(&raw_keys).await.unwrap()
 }
 
 pub async fn query(opt_key: Option<Vec<String>>) -> Vec<AnyKV> {
@@ -158,6 +161,7 @@ pub async fn query(opt_key: Option<Vec<String>>) -> Vec<AnyKV> {
 
     imported::query(options)
         .await
+        .unwrap()
         .into_iter()
         .map(|jv| inv(js_value_try_convert_from::<AnyKV>(&jv)))
         .collect::<Vec<_>>()
@@ -174,18 +178,19 @@ pub async fn query_lua(
         inv(js_value_try_convert_to_and_keep_opt(opt_scope_variables)),
     )
     .await
+    .unwrap()
 }
 
 pub async fn batch_delete_prefix(prefix: Vec<String>) {
-    imported::batchDeletePrefix(prefix).await
+    imported::batchDeletePrefix(prefix).await.unwrap()
 }
 
 pub async fn query_delete(opt_key: Option<Vec<String>>, opt_variables: Option<JsValue>) {
     let options = KvQuery { prefix: opt_key }.pipe(comp(inv, js_value_try_convert_to));
 
-    imported::queryDelete(options, opt_variables).await
+    imported::queryDelete(options, opt_variables).await.unwrap()
 }
 
 pub async fn list_functions() -> Vec<String> {
-    imported::listFunctions().await
+    imported::listFunctions().await.unwrap()
 }

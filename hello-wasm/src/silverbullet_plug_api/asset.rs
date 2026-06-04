@@ -5,7 +5,9 @@
 use std::convert::TryInto;
 
 use crate::{
-    errors::inv, silverbullet_plug_api::types::index::{AssetEncoding, FileMeta}, util::js_value_conv::as_str_lower
+    errors::inv,
+    silverbullet_plug_api::types::index::{AssetEncoding, FileMeta},
+    util::js_value_conv::as_str_lower,
 };
 
 use tap::prelude::*;
@@ -16,13 +18,13 @@ mod imported {
     #[wasm_bindgen(module = "@silverbulletmd/silverbullet/syscalls")]
     extern "C" {
         #[wasm_bindgen(js_namespace = "asset")]
-        pub async fn readAsset(plugName: &str, name: &str, encoding: &str);
+        pub fn readAsset(plugName: &str, name: &str, encoding: &str) -> js_sys::Promise<()>;
 
         #[wasm_bindgen(js_namespace = "asset")]
-        pub async fn listFiles(plugName: &str) -> Vec<JsValue>;
+        pub fn listFiles(plugName: &str) -> js_sys::Promise<Vec<JsValue>>;
 
         #[wasm_bindgen(js_namespace = "asset")]
-        pub async fn getFileMeta(plugName: &str, name: &str) -> JsValue;
+        pub fn getFileMeta(plugName: &str, name: &str) -> js_sys::Promise<JsValue>;
     }
 }
 
@@ -34,12 +36,15 @@ mod imported {
  * @returns the content of the asset in the requested encoding
  */
 pub async fn read_asset(plug_name: &str, name: &str, encoding: AssetEncoding) {
-    imported::readAsset(plug_name, name, &as_str_lower(encoding)).await
+    imported::readAsset(plug_name, name, &as_str_lower(encoding))
+        .await
+        .unwrap()
 }
 
 pub async fn list_files(plug_name: &str) -> Vec<FileMeta> {
     imported::listFiles(plug_name)
         .await
+        .unwrap()
         .into_iter()
         .map(|jv| inv(TryInto::<FileMeta>::try_into(&jv)))
         .collect::<Vec<_>>()
@@ -48,5 +53,6 @@ pub async fn list_files(plug_name: &str) -> Vec<FileMeta> {
 pub async fn get_file_meta(plug_name: &str, name: &str) -> FileMeta {
     imported::getFileMeta(plug_name, name)
         .await
+        .unwrap()
         .pipe(|jv| inv(TryInto::<FileMeta>::try_into(&jv)))
 }

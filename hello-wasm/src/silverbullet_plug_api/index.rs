@@ -7,16 +7,18 @@
 use std::collections::HashMap;
 
 use crate::{
-    errors::{ResolveAnchorError, inv},
+    errors::{inv, ResolveAnchorError},
     silverbullet_plug_api::types::{
         index::{ObjectValue, ResolveAnchorData, TaggedObject, ValidatedObject},
         space_lua::query_collection::LuaCollectionQuery,
     },
     util::{
         js_value_conv::{
-            JsValueTryConvertFrom, JsValueTryConvertTo, js_value_try_convert_from, js_value_try_convert_to, js_value_try_convert_to_and_keep_opt
+            js_value_try_convert_from, js_value_try_convert_to,
+            js_value_try_convert_to_and_keep_opt, JsValueTryConvertFrom, JsValueTryConvertTo,
         },
-        ts_types::TSIntersect, utils::comp,
+        ts_types::TSIntersect,
+        util::comp,
     },
 };
 
@@ -29,51 +31,61 @@ mod imported {
     #[wasm_bindgen(module = "@silverbulletmd/silverbullet/syscalls")]
     extern "C" {
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn indexObjects(page: &str, objects: Vec<JsValue>);
+        pub fn indexObjects(page: &str, objects: Vec<JsValue>) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn validateObjects(page: &str, objects: Vec<JsValue>) -> Option<JsValue>;
+        pub fn validateObjects(
+            page: &str,
+            objects: Vec<JsValue>,
+        ) -> js_sys::Promise<Option<JsValue>>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn previewProcessedObjects(page: &str, objects: Vec<JsValue>) -> Vec<JsValue>;
+        pub fn previewProcessedObjects(
+            page: &str,
+            objects: Vec<JsValue>,
+        ) -> js_sys::Promise<Vec<JsValue>>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn objects(tagName: &str) -> JsValue;
+        pub fn objects(tagName: &str) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn pages(tagName: Option<String>) -> JsValue;
+        pub fn pages(tagName: Option<String>) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn subPages(pageName: &str) -> JsValue;
+        pub fn subPages(pageName: &str) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn documents() -> JsValue;
+        pub fn documents() -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn links() -> JsValue;
+        pub fn links() -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn tasks(tagName: Option<String>) -> JsValue;
+        pub fn tasks(tagName: Option<String>) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn headers(tagName: Option<String>) -> JsValue;
+        pub fn headers(tagName: Option<String>) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn items(tagName: Option<String>) -> JsValue;
+        pub fn items(tagName: Option<String>) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn paragraphs(tagName: Option<String>) -> JsValue;
+        pub fn paragraphs(tagName: Option<String>) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn tables(tagName: Option<String>) -> JsValue;
+        pub fn tables(tagName: Option<String>) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn aspiringPages() -> JsValue;
+        pub fn aspiringPages() -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn tags() -> JsValue;
+        pub fn tags() -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn queryLuaObjects(
+        pub fn queryLuaObjects(
             tag: &str,
             query: JsValue,
             opt_scoped_variables: Option<JsValue>,
-        ) -> Vec<JsValue>;
+        ) -> js_sys::Promise<Vec<JsValue>>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn getObjectByRef(page: &str, tag: &str, ref_: &str) -> Option<JsValue>;
+        pub fn getObjectByRef(
+            page: &str,
+            tag: &str,
+            ref_: &str,
+        ) -> js_sys::Promise<Option<JsValue>>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn ensureFullIndex();
+        pub fn ensureFullIndex() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn reindexSpace();
+        pub fn reindexSpace() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn deleteObject(page: &str, tag: &str, ref_: &str);
+        pub fn deleteObject(page: &str, tag: &str, ref_: &str) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "index")]
-        pub async fn resolveAnchor(name: &str, opt_page: &str) -> JsValue;
+        pub fn resolveAnchor(name: &str, opt_page: &str) -> js_sys::Promise<JsValue>;
     }
 }
 
@@ -91,7 +103,7 @@ pub async fn index_objects<T: Into<HashMap<String, JsValue>>>(
         .map(comp(inv, js_value_try_convert_to))
         .collect::<Vec<_>>();
 
-    imported::indexObjects(page, raw_objects).await
+    imported::indexObjects(page, raw_objects).await.unwrap()
 }
 
 pub async fn validate_objects<T, U>(
@@ -107,11 +119,10 @@ where
         .map(comp(inv, js_value_try_convert_to))
         .collect::<Vec<_>>();
 
-    let opt_raw_res = imported::validateObjects(page, raw_objects).await;
+    let opt_raw_res = imported::validateObjects(page, raw_objects).await.unwrap();
 
     match opt_raw_res {
-        Some(raw_res) => inv(js_value_try_convert_from::<ValidatedObject<U>>(&raw_res))
-            .pipe(Some),
+        Some(raw_res) => inv(js_value_try_convert_from::<ValidatedObject<U>>(&raw_res)).pipe(Some),
         None => None,
     }
 }
@@ -136,6 +147,7 @@ where
 
     imported::previewProcessedObjects(page, raw_objects)
         .await
+        .unwrap()
         .into_iter()
         .map(|jv| inv(js_value_try_convert_from(&jv)))
         .collect::<Vec<_>>()
@@ -147,6 +159,7 @@ where
 pub async fn objects(tag_name: &str) -> LuaCollectionQuery {
     imported::objects(tag_name)
         .await
+        .unwrap()
         .pipe(|jv| inv(js_value_try_convert_from::<LuaCollectionQuery>(&jv)))
 }
 
@@ -156,6 +169,7 @@ pub async fn objects(tag_name: &str) -> LuaCollectionQuery {
 pub async fn pages(opt_tag_name: Option<String>) -> LuaCollectionQuery {
     imported::pages(opt_tag_name)
         .await
+        .unwrap()
         .pipe(|jv| inv(js_value_try_convert_from::<LuaCollectionQuery>(&jv)))
 }
 
@@ -166,6 +180,7 @@ pub async fn pages(opt_tag_name: Option<String>) -> LuaCollectionQuery {
 pub async fn sub_pages(page_name: &str) -> LuaCollectionQuery {
     imported::subPages(page_name)
         .await
+        .unwrap()
         .pipe(|jv| inv(js_value_try_convert_from::<LuaCollectionQuery>(&jv)))
 }
 
@@ -175,6 +190,7 @@ pub async fn sub_pages(page_name: &str) -> LuaCollectionQuery {
 pub async fn documents() -> LuaCollectionQuery {
     imported::documents()
         .await
+        .unwrap()
         .pipe(|jv| inv(js_value_try_convert_from::<LuaCollectionQuery>(&jv)))
 }
 
@@ -184,6 +200,7 @@ pub async fn documents() -> LuaCollectionQuery {
 pub async fn links() -> LuaCollectionQuery {
     imported::links()
         .await
+        .unwrap()
         .pipe(|jv| inv(js_value_try_convert_from::<LuaCollectionQuery>(&jv)))
 }
 
@@ -193,6 +210,7 @@ pub async fn links() -> LuaCollectionQuery {
 pub async fn tasks(opt_tag_name: Option<String>) -> LuaCollectionQuery {
     imported::tasks(opt_tag_name)
         .await
+        .unwrap()
         .pipe(|jv| inv(js_value_try_convert_from::<LuaCollectionQuery>(&jv)))
 }
 
@@ -202,6 +220,7 @@ pub async fn tasks(opt_tag_name: Option<String>) -> LuaCollectionQuery {
 pub async fn headers(opt_tag_name: Option<String>) -> LuaCollectionQuery {
     imported::headers(opt_tag_name)
         .await
+        .unwrap()
         .pipe(|jv| inv(js_value_try_convert_from::<LuaCollectionQuery>(&jv)))
 }
 
@@ -211,17 +230,17 @@ pub async fn headers(opt_tag_name: Option<String>) -> LuaCollectionQuery {
 pub async fn items(opt_tag_name: Option<String>) -> LuaCollectionQuery {
     imported::items(opt_tag_name)
         .await
+        .unwrap()
         .pipe(|jv| inv(js_value_try_convert_from::<LuaCollectionQuery>(&jv)))
 }
 
 /**
  * Returns all paragraphs (optionally filtered by an additional tag) as a query collection.
  */
-pub async fn paragraphs(
-    opt_tag_name: Option<String>,
-) -> LuaCollectionQuery {
+pub async fn paragraphs(opt_tag_name: Option<String>) -> LuaCollectionQuery {
     imported::paragraphs(opt_tag_name)
         .await
+        .unwrap()
         .pipe(|jv| inv(js_value_try_convert_from::<LuaCollectionQuery>(&jv)))
 }
 
@@ -231,6 +250,7 @@ pub async fn paragraphs(
 pub async fn tables(opt_tag_name: Option<String>) -> LuaCollectionQuery {
     imported::tables(opt_tag_name)
         .await
+        .unwrap()
         .pipe(|jv| inv(js_value_try_convert_from::<LuaCollectionQuery>(&jv)))
 }
 
@@ -240,6 +260,7 @@ pub async fn tables(opt_tag_name: Option<String>) -> LuaCollectionQuery {
 pub async fn aspiring_pages() -> LuaCollectionQuery {
     imported::aspiringPages()
         .await
+        .unwrap()
         .pipe(|jv| inv(js_value_try_convert_from::<LuaCollectionQuery>(&jv)))
 }
 
@@ -249,6 +270,7 @@ pub async fn aspiring_pages() -> LuaCollectionQuery {
 pub async fn tags() -> LuaCollectionQuery {
     imported::tags()
         .await
+        .unwrap()
         .pipe(|jv| inv(js_value_try_convert_from::<LuaCollectionQuery>(&jv)))
 }
 
@@ -273,6 +295,7 @@ where
         inv(js_value_try_convert_to_and_keep_opt(opt_scoped_variables)),
     )
     .await
+    .unwrap()
     .into_iter()
     .map(|v| inv(js_value_try_convert_from(&v)))
     .collect::<Vec<_>>()
@@ -292,7 +315,7 @@ pub async fn get_object_by_ref<T>(
 where
     T: JsValueTryConvertFrom,
 {
-    match imported::getObjectByRef(page, tag, ref_).await {
+    match imported::getObjectByRef(page, tag, ref_).await.unwrap() {
         Some(raw_res) => inv(js_value_try_convert_from(&raw_res)),
         None => None,
     }
@@ -302,15 +325,15 @@ where
  * Ensures that the full index is built and up-to-date
  */
 pub async fn ensure_full_index() {
-    imported::ensureFullIndex().await
+    imported::ensureFullIndex().await.unwrap()
 }
 
 pub async fn reindex_space() {
-    imported::reindexSpace().await
+    imported::reindexSpace().await.unwrap()
 }
 
 pub async fn delete_object(page: &str, tag: &str, ref_: &str) {
-    imported::deleteObject(page, tag, ref_).await
+    imported::deleteObject(page, tag, ref_).await.unwrap()
 }
 
 /**
@@ -323,5 +346,10 @@ pub async fn resolve_anchor(
 ) -> Result<ResolveAnchorData, ResolveAnchorError> {
     imported::resolveAnchor(name, opt_page)
         .await
-        .pipe(|jv| inv(js_value_try_convert_from::<Result<ResolveAnchorData, ResolveAnchorError>>(&jv)))
+        .unwrap()
+        .pipe(|jv| {
+            inv(js_value_try_convert_from::<
+                Result<ResolveAnchorData, ResolveAnchorError>,
+            >(&jv))
+        })
 }

@@ -5,30 +5,25 @@
 //! Exposes various editor utilities.
 //! Important: These syscalls are only available in the client.
 
-/**
- * Returns the name of the page or document currently open in the editor.
- * @returns the current page name
- */
-// export function getCurrentPage(): Promise<string> {
-//   return syscall("editor.getCurrentPage");
-// }
 use std::convert::TryInto;
 
 use tap::prelude::*;
 use wasm_bindgen::JsValue;
 
 use crate::{
-    errors::{inv, oinv}, silverbullet_plug_api::types::{
+    errors::{inv, oinv},
+    silverbullet_plug_api::types::{
         client::{FilterOption, UploadFile},
         index::{NotificationType, PageMeta, Ref, SBPath, Selection},
-    }, util::{
+    },
+    util::{
         basic_types::Either,
         js_value_conv::{
             js_value_try_convert_from, js_value_try_convert_to,
             js_value_try_convert_to_and_keep_vec,
         },
         num::try_convert_f64_to_u64,
-    }
+    },
 };
 
 mod imported {
@@ -37,225 +32,240 @@ mod imported {
     #[wasm_bindgen(module = "@silverbulletmd/silverbullet/syscalls")]
     extern "C" {
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn getCurrentPage() -> String;
+        pub fn getCurrentPage() -> js_sys::Promise<String>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn getCurrentPageMeta() -> Option<JsValue>;
+        pub fn getCurrentPageMeta() -> js_sys::Promise<Option<JsValue>>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn getCurrentPath() -> String;
+        pub fn getCurrentPath() -> js_sys::Promise<String>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn getRecentlyOpenedPages() -> Vec<JsValue>;
+        pub fn getRecentlyOpenedPages() -> js_sys::Promise<Vec<JsValue>>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn getCurrentEditor() -> String;
+        pub fn getCurrentEditor() -> js_sys::Promise<String>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn getText() -> String;
+        pub fn getText() -> js_sys::Promise<String>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn setText(newText: &str, isolateHistory: bool);
+        pub fn setText(newText: &str, isolateHistory: bool) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn getCursor() -> f64;
+        pub fn getCursor() -> js_sys::Promise<f64>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn getSelection() -> JsValue;
+        pub fn getSelection() -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn setSelection(from: f64, to: f64);
+        pub fn setSelection(from: f64, to: f64) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn invokeCommand(name: &str, args: Vec<String>) -> JsValue;
+        pub fn invokeCommand(name: &str, args: Vec<String>) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn save();
+        pub fn save() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn navigate(_ref: JsValue, replaceState: bool, newWindow: bool);
+        pub fn navigate(_ref: JsValue, replaceState: bool, newWindow: bool) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn openPageNavigator(mode: &str);
+        pub fn openPageNavigator(mode: &str) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn openCommandPalette();
+        pub fn openCommandPalette() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn reloadPage();
+        pub fn reloadPage() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn forceLint();
+        pub fn forceLint() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn reloadUI();
+        pub fn reloadUI() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn rebuildEditorState();
+        pub fn rebuildEditorState() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn reloadConfigAndCommands();
+        pub fn reloadConfigAndCommands() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn openUrl(url: &str, existingWindow: bool);
+        pub fn openUrl(url: &str, existingWindow: bool) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn newWindow();
+        pub fn newWindow() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn goHistory(delta: f64);
+        pub fn goHistory(delta: f64) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn downloadFile(filename: &str, dataUrl: &str);
+        pub fn downloadFile(filename: &str, dataUrl: &str) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn uploadFile(accept: Option<String>, capture: Option<String>) -> JsValue;
+        pub fn uploadFile(
+            accept: Option<String>,
+            capture: Option<String>,
+        ) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn flashNotification(message: &str, typ: &str);
+        pub fn flashNotification(message: &str, typ: &str) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn filterBox(label: &str, options: &[JsValue], helpText: &str, placeHolder: &str);
+        pub fn filterBox(
+            label: &str,
+            options: &[JsValue],
+            helpText: &str,
+            placeHolder: &str,
+        ) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn showPanel(id: &str, mode: f64, html: JsValue, script: &str);
+        pub fn showPanel(id: &str, mode: f64, html: JsValue, script: &str) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn hidePanel(id: &str);
+        pub fn hidePanel(id: &str) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn focus();
+        pub fn focus() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn showProgress(progressPercentage: Option<f64>, progressType: Option<String>);
+        pub fn showProgress(
+            progressPercentage: Option<f64>,
+            progressType: Option<String>,
+        ) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn insertAtPos(text: &str, pos: f64);
+        pub fn insertAtPos(text: &str, pos: f64) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn replaceRange(from: f64, to: f64, text: &str);
+        pub fn replaceRange(from: f64, to: f64, text: &str) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn moveCursor(pos: f64, center: bool);
+        pub fn moveCursor(pos: f64, center: bool) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn moveCursorToLine(line: f64, column: f64, center: bool);
+        pub fn moveCursorToLine(line: f64, column: f64, center: bool) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn insertAtCursor(text: &str, scrollIntoView: bool, cursorPlaceHolder: bool);
+        pub fn insertAtCursor(
+            text: &str,
+            scrollIntoView: bool,
+            cursorPlaceHolder: bool,
+        ) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn dispatch(change: JsValue);
+        pub fn dispatch(change: JsValue) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn prompt(message: &str, defaultValue: &str) -> Option<String>;
+        pub fn prompt(message: &str, defaultValue: &str) -> js_sys::Promise<Option<String>>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn confirm(message: &str) -> bool;
+        pub fn confirm(message: &str) -> js_sys::Promise<bool>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn alert(message: &str) -> bool;
+        pub fn alert(message: &str) -> js_sys::Promise<bool>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn getUiOption(key: &str) -> Option<JsValue>;
+        pub fn getUiOption(key: &str) -> js_sys::Promise<Option<JsValue>>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn setUiOption(key: &str, value: JsValue);
+        pub fn setUiOption(key: &str, value: JsValue) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn fold();
+        pub fn fold() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn unfold();
+        pub fn unfold() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn toggleFold();
+        pub fn toggleFold() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn foldAll();
+        pub fn foldAll() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn unfoldAll();
+        pub fn unfoldAll() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn undo();
+        pub fn undo() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn redo();
+        pub fn redo() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn openSearchPanel();
+        pub fn openSearchPanel() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn copyToClipboard(data: JsValue);
+        pub fn copyToClipboard(data: JsValue) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn deleteLine();
+        pub fn deleteLine() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectAll();
+        pub fn selectAll() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn indentMore();
+        pub fn indentMore() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn indentLess();
+        pub fn indentLess() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn toggleComment();
+        pub fn toggleComment() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn moveLineUp();
+        pub fn moveLineUp() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn moveLineDown();
+        pub fn moveLineDown() -> js_sys::Promise<()>;
         // Cursor motion syscalls (wrappers around @codemirror/commands functions)
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn cursorCharLeft();
+        pub fn cursorCharLeft() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn cursorCharRight();
+        pub fn cursorCharRight() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn cursorGroupLeft();
+        pub fn cursorGroupLeft() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn cursorGroupRight();
+        pub fn cursorGroupRight() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn cursorLineBoundaryLeft();
+        pub fn cursorLineBoundaryLeft() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn cursorLineBoundaryRight();
+        pub fn cursorLineBoundaryRight() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn cursorLineStart();
+        pub fn cursorLineStart() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn cursorLineEnd();
+        pub fn cursorLineEnd() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn cursorDocStart();
+        pub fn cursorDocStart() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn cursorDocEnd();
+        pub fn cursorDocEnd() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn cursorLineUp();
+        pub fn cursorLineUp() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn cursorLineDown();
+        pub fn cursorLineDown() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn cursorPageUp();
+        pub fn cursorPageUp() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn cursorPageDown();
+        pub fn cursorPageDown() -> js_sys::Promise<()>;
         // Selection-extending motions
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectCharLeft();
+        pub fn selectCharLeft() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectCharRight();
+        pub fn selectCharRight() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectGroupLeft();
+        pub fn selectGroupLeft() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectGroupRight();
+        pub fn selectGroupRight() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectLineBoundaryLeft();
+        pub fn selectLineBoundaryLeft() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectLineBoundaryRight();
+        pub fn selectLineBoundaryRight() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectLineStart();
+        pub fn selectLineStart() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectLineEnd();
+        pub fn selectLineEnd() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectDocStart();
+        pub fn selectDocStart() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectDocEnd();
+        pub fn selectDocEnd() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectLineUp();
+        pub fn selectLineUp() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectLineDown();
+        pub fn selectLineDown() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectPageUp();
+        pub fn selectPageUp() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn selectPageDown();
+        pub fn selectPageDown() -> js_sys::Promise<()>;
         // Delete
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn deleteCharBackward();
+        pub fn deleteCharBackward() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn deleteCharForward();
+        pub fn deleteCharForward() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn deleteGroupBackward();
+        pub fn deleteGroupBackward() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn deleteGroupForward();
+        pub fn deleteGroupForward() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn deleteLineBoundaryBackward();
+        pub fn deleteLineBoundaryBackward() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn deleteLineBoundaryForward();
+        pub fn deleteLineBoundaryForward() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn transposeChars();
+        pub fn transposeChars() -> js_sys::Promise<()>;
         // Enter: accepts completion if popup open, else inserts newline
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn insertNewline();
+        pub fn insertNewline() -> js_sys::Promise<()>;
         // Completion popup
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn acceptCompletion() -> bool;
+        pub fn acceptCompletion() -> js_sys::Promise<bool>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn startCompletion();
+        pub fn startCompletion() -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn closeCompletion();
+        pub fn closeCompletion() -> js_sys::Promise<()>;
         // Vim-mode specific syscalls
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn vimEx(exCommand: &str) -> JsValue;
+        pub fn vimEx(exCommand: &str) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn configureVimMode() -> JsValue;
+        pub fn configureVimMode() -> js_sys::Promise<JsValue>;
         // Document editor specific syscalls
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn sendMessage(typ: &str, data: Option<JsValue>);
+        pub fn sendMessage(typ: &str, data: Option<JsValue>) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "editor")]
-        pub async fn isMobile() -> bool;
+        pub fn isMobile() -> js_sys::Promise<bool>;
     }
 }
 
 /// Returns the name of the page or document currently open in the editor.
 pub async fn get_current_page() -> String {
-    imported::getCurrentPage().await
+    imported::getCurrentPage().await.unwrap()
 }
 
 /// Returns the meta data of the page or document currently open in the editor.
 pub async fn get_current_page_meta() -> Option<PageMeta> {
-    let opt_jv = imported::getCurrentPageMeta().await;
+    let opt_jv = imported::getCurrentPageMeta().await.unwrap();
     if let Some(jv) = opt_jv {
         let page_meta: PageMeta = inv((&jv).try_into());
 
@@ -267,7 +277,7 @@ pub async fn get_current_page_meta() -> Option<PageMeta> {
 
 /// Returns the path of the page or document currently open in the editor.
 pub async fn get_current_path() -> SBPath {
-    let s = imported::getCurrentPath().await;
+    let s = imported::getCurrentPath().await.unwrap();
 
     let sbpath = oinv(SBPath::new(&s));
 
@@ -277,6 +287,7 @@ pub async fn get_current_path() -> SBPath {
 pub async fn get_recently_opened_pages() -> Vec<PageMeta> {
     let page_metas = imported::getRecentlyOpenedPages()
         .await
+        .unwrap()
         .into_iter()
         .map(|v| inv(TryInto::<PageMeta>::try_into(&v)))
         .collect::<Vec<_>>();
@@ -286,30 +297,30 @@ pub async fn get_recently_opened_pages() -> Vec<PageMeta> {
 
 /// Returns the name of the currently open editor.
 pub async fn get_current_editor() -> String {
-    imported::getCurrentEditor().await
+    imported::getCurrentEditor().await.unwrap()
 }
 
 /// Returns the full text of the currently open page
+///
+/// # Panics
 pub async fn get_text() -> String {
-    imported::getText().await
+    imported::getText().await.unwrap()
 }
 
 /// This updates the editor text, but in a minimal-diff way:
 /// it compares the current editor text with the new text, and only sends the changes to the editor, thereby preserving cursor location
 pub async fn set_text(new_text: &str, isolate_history: bool) {
-    imported::setText(new_text, isolate_history).await
+    imported::setText(new_text, isolate_history).await.unwrap()
 }
 
 /// Returns the position (in # of characters (as UTF-16 units in js, and in rust, UTF-8 units)
 /// from the beginning of the file) of the cursor in the editor
 pub async fn get_cursor() -> u64 {
-    oinv(try_convert_f64_to_u64(imported::getCursor().await))
+    oinv(try_convert_f64_to_u64(imported::getCursor().await.unwrap()))
 }
 
 pub async fn get_selection() -> Selection {
-    imported::getSelection().await
-        .try_into()
-        .pipe(inv)
+    imported::getSelection().await.unwrap().try_into().pipe(inv)
 }
 
 /**
@@ -318,7 +329,7 @@ pub async fn get_selection() -> Selection {
  * @param to the end position of the selection
  */
 pub async fn set_selection(from: f64, to: f64) {
-    imported::setSelection(from, to).await
+    imported::setSelection(from, to).await.unwrap()
 }
 
 /**
@@ -328,14 +339,14 @@ pub async fn set_selection(from: f64, to: f64) {
  * @param args arguments to pass to the command
  */
 pub async fn invoke_command(name: &str, args: Vec<String>) -> JsValue {
-    imported::invokeCommand(name, args).await
+    imported::invokeCommand(name, args).await.unwrap()
 }
 
 /**
  * Forces a save of the current page
  */
 pub async fn save() {
-    imported::save().await
+    imported::save().await.unwrap()
 }
 
 /**
@@ -344,13 +355,14 @@ pub async fn save() {
  * @param replaceState whether to replace the current history state in the browser history
  * @param newWindow whether to open the page in a new window
  */
-pub async fn navigate(
-    _ref: Either<Ref, &str>,
-    replace_state: bool,
-    new_window: bool,
-) {
-    imported::navigate(inv(js_value_try_convert_to(_ref)), replace_state, new_window)
-        .await
+pub async fn navigate(_ref: Either<Ref, &str>, replace_state: bool, new_window: bool) {
+    imported::navigate(
+        inv(js_value_try_convert_to(_ref)),
+        replace_state,
+        new_window,
+    )
+    .await
+    .unwrap()
 }
 
 /**
@@ -358,41 +370,41 @@ pub async fn navigate(
  * @param mode the mode to open the navigator in
  */
 pub async fn open_page_navigator(mode: &str) {
-    imported::openPageNavigator(mode).await
+    imported::openPageNavigator(mode).await.unwrap()
 }
 /**
  * Opens the command palette
  */
 pub async fn open_command_palette() {
-    imported::openCommandPalette().await
+    imported::openCommandPalette().await.unwrap()
 }
 /**
  * Force reloads the current page
  */
 pub async fn reload_page() {
-    imported::reloadPage().await
+    imported::reloadPage().await.unwrap()
 }
 /** Useful when a plug toggles a piece of state that lint subscribers consult. */
 pub async fn force_lint() {
-    imported::forceLint().await
+    imported::forceLint().await.unwrap()
 }
 /**
  * Force reloads the browser UI
  */
 pub async fn reload_ui() {
-    imported::reloadUI().await
+    imported::reloadUI().await.unwrap()
 }
 /**
  * Rebuilds the editor state to ensure the dispatch updates the state.
  */
 pub async fn rebuild_editor_state() {
-    imported::rebuildEditorState().await
+    imported::rebuildEditorState().await.unwrap()
 }
 /**
  * Reloads the config and commands, also in the server
  */
 pub async fn reload_config_and_commands() {
-    imported::reloadConfigAndCommands().await
+    imported::reloadConfigAndCommands().await.unwrap()
 }
 /**
  * Opens the specified URL in the browser
@@ -400,10 +412,10 @@ pub async fn reload_config_and_commands() {
  * @param existingWindow whether to open the URL in an existing window
  */
 pub async fn open_url(url: &str, existing_window: bool) {
-    imported::openUrl(url, existing_window).await
+    imported::openUrl(url, existing_window).await.unwrap()
 }
 pub async fn new_window() {
-    imported::newWindow().await
+    imported::newWindow().await.unwrap()
 }
 /**
  * This is calling the `go()` method from the History Web API.
@@ -411,7 +423,7 @@ pub async fn new_window() {
  * where a negative value moves backwards, and positive forwards
  */
 pub async fn go_history(delta: f64) {
-    imported::goHistory(delta).await
+    imported::goHistory(delta).await.unwrap()
 }
 /**
  * Force the client to download the file in dataUrl with filename as file name
@@ -419,7 +431,7 @@ pub async fn go_history(delta: f64) {
  * @param dataUrl the dataUrl of the file to download
  */
 pub async fn download_file(filename: &str, data_url: &str) {
-    imported::downloadFile(filename, data_url).await
+    imported::downloadFile(filename, data_url).await.unwrap()
 }
 
 /**
@@ -427,12 +439,10 @@ pub async fn download_file(filename: &str, data_url: &str) {
  * @param accept the file types to accept
  * @param capture the capture mode for the file input
  */
-pub async fn upload_file(
-    accept: Option<String>,
-    capture: Option<String>,
-) -> UploadFile {
+pub async fn upload_file(accept: Option<String>, capture: Option<String>) -> UploadFile {
     imported::uploadFile(accept, capture)
         .await
+        .unwrap()
         .pipe(|value| inv(js_value_try_convert_from::<UploadFile>(&value)))
 }
 
@@ -444,7 +454,9 @@ pub async fn upload_file(
 pub async fn flash_notification(message: &str, typ: NotificationType) {
     let notif_type_name = Into::<&'static str>::into(typ).to_lowercase();
 
-    imported::flashNotification(message, &notif_type_name).await
+    imported::flashNotification(message, &notif_type_name)
+        .await
+        .unwrap()
 }
 
 /**
@@ -459,7 +471,7 @@ pub async fn filter_box(
     options: Vec<FilterOption>,
     help_text: &str,
     place_holder: &str,
-)  {
+) {
     imported::filterBox(
         label,
         &inv(js_value_try_convert_to_and_keep_vec(options)),
@@ -467,6 +479,7 @@ pub async fn filter_box(
         place_holder,
     )
     .await
+    .unwrap()
 }
 
 /**
@@ -477,23 +490,25 @@ pub async fn filter_box(
  * @param script the script content of the panel
  */
 pub async fn show_panel(id: &str, mode: f64, html: JsValue, script: &str) {
-    imported::showPanel(id, mode, html, script).await
+    imported::showPanel(id, mode, html, script).await.unwrap()
 }
 /**
  * Hides a panel in the editor
  * @param id the location of the panel to hide
  */
 pub async fn hide_panel(id: &str) {
-    imported::hidePanel(id).await
+    imported::hidePanel(id).await.unwrap()
 }
 /**
  * Returns focus to the main editor.
  */
 pub async fn focus() {
-    imported::focus().await
+    imported::focus().await.unwrap()
 }
 pub async fn show_progress(progress_percentage: Option<f64>, progress_type: Option<String>) {
-    imported::showProgress(progress_percentage, progress_type).await
+    imported::showProgress(progress_percentage, progress_type)
+        .await
+        .unwrap()
 }
 /**
  * Insert text at the specified position into the editor
@@ -501,7 +516,7 @@ pub async fn show_progress(progress_percentage: Option<f64>, progress_type: Opti
  * @param pos
  */
 pub async fn insert_at_pos(text: &str, pos: f64) {
-    imported::insertAtPos(text, pos).await
+    imported::insertAtPos(text, pos).await.unwrap()
 }
 /**
  * Replace the text in the specified range in the editor
@@ -510,7 +525,7 @@ pub async fn insert_at_pos(text: &str, pos: f64) {
  * @param text the text to replace with
  */
 pub async fn replace_range(from: f64, to: f64, text: &str) {
-    imported::replaceRange(from, to, text).await
+    imported::replaceRange(from, to, text).await.unwrap()
 }
 /**
  * Move the cursor to the specified position in the editor
@@ -518,7 +533,7 @@ pub async fn replace_range(from: f64, to: f64, text: &str) {
  * @param center whether to center the cursor in the editor after moving
  */
 pub async fn move_cursor(pos: f64, center: bool) {
-    imported::moveCursor(pos, center).await
+    imported::moveCursor(pos, center).await.unwrap()
 }
 /**
  * Move the cursor to the specified line and column in the editor
@@ -527,21 +542,25 @@ pub async fn move_cursor(pos: f64, center: bool) {
  * @param center whether to center the cursor in the editor after moving
  */
 pub async fn move_cursor_to_line(line: f64, column: f64, center: bool) {
-    imported::moveCursorToLine(line, column, center).await
+    imported::moveCursorToLine(line, column, center)
+        .await
+        .unwrap()
 }
 /**
  * Insert text at the cursor position in the editor
  * @param text the text to insert
  */
 pub async fn insert_at_cursor(text: &str, scroll_into_view: bool, cursor_place_holder: bool) {
-    imported::insertAtCursor(text, scroll_into_view, cursor_place_holder).await
+    imported::insertAtCursor(text, scroll_into_view, cursor_place_holder)
+        .await
+        .unwrap()
 }
 
 /**
  * Dispatch a CodeMirror transaction: https://codemirror.net/docs/ref/#state.Transaction
  */
 pub async fn dispatch(change: JsValue) {
-    imported::dispatch(change).await
+    imported::dispatch(change).await.unwrap()
 }
 /**
  * Prompt the user for text input
@@ -549,28 +568,28 @@ pub async fn dispatch(change: JsValue) {
  * @param defaultValue a default value pre-filled in the prompt
  */
 pub async fn prompt(message: &str, default_value: &str) -> Option<String> {
-    imported::prompt(message, default_value).await
+    imported::prompt(message, default_value).await.unwrap()
 }
 /**
  * Prompt the user for confirmation
  * @param message the message to show in the confirmation dialog
  */
 pub async fn confirm(message: &str) -> bool {
-    imported::confirm(message).await
+    imported::confirm(message).await.unwrap()
 }
 /**
  * Corresponds to system alert. Displays a dialog box the user has
  * to dismiss.
  */
 pub async fn alert(message: &str) -> bool {
-    imported::alert(message).await
+    imported::alert(message).await.unwrap()
 }
 /**
  * Get the value of a UI option
  * @param key the key of the UI option to get
  */
 pub async fn get_ui_option(key: &str) -> Option<JsValue> {
-    imported::getUiOption(key).await
+    imported::getUiOption(key).await.unwrap()
 }
 /**
  * Set the value of a UI option
@@ -578,230 +597,230 @@ pub async fn get_ui_option(key: &str) -> Option<JsValue> {
  * @param value the value to set the UI option to
  */
 pub async fn set_ui_option(key: &str, value: JsValue) {
-    imported::setUiOption(key, value).await
+    imported::setUiOption(key, value).await.unwrap()
 }
 /**
  * Perform a fold at the current cursor position
  */
 pub async fn fold() {
-    imported::fold().await
+    imported::fold().await.unwrap()
 }
 /**
  * Perform an unfold at the current cursor position
  */
 pub async fn unfold() {
-    imported::unfold().await
+    imported::unfold().await.unwrap()
 }
 /**
  * Toggle the fold at the current cursor position
  */
 pub async fn toggle_fold() {
-    imported::toggleFold().await
+    imported::toggleFold().await.unwrap()
 }
 /**
  * Fold all code blocks in the editor
  */
 pub async fn fold_all() {
-    imported::foldAll().await
+    imported::foldAll().await.unwrap()
 }
 /**
  * Unfold all code blocks in the editor
  */
 pub async fn unfold_all() {
-    imported::unfoldAll().await
+    imported::unfoldAll().await.unwrap()
 }
 /**
  * Perform an undo operation of the last edit in the editor
  */
 pub async fn undo() {
-    imported::undo().await
+    imported::undo().await.unwrap()
 }
 /**
  * Perform a redo operation of the last undo in the editor
  */
 pub async fn redo() {
-    imported::redo().await
+    imported::redo().await.unwrap()
 }
 /**
  * Open the editor's native search panel
  */
 pub async fn open_search_panel() {
-    imported::openSearchPanel().await
+    imported::openSearchPanel().await.unwrap()
 }
 
 /**
  * Copy the specified data to the clipboard
  * @param data the data to copy
  */
-pub async fn copy_to_clipboard(data: Either<&str, web_sys::Blob>)  {
+pub async fn copy_to_clipboard(data: Either<&str, web_sys::Blob>) {
     let raw_data: JsValue = match data {
         Either::Left(l) => l.into(),
         Either::Right(r) => r.into(),
     };
-    imported::copyToClipboard(raw_data).await
+    imported::copyToClipboard(raw_data).await.unwrap()
 }
 
 /**
  * Delete the current line in the editor
  */
 pub async fn delete_line() {
-    imported::deleteLine().await
+    imported::deleteLine().await.unwrap()
 }
 /**
  * Select the entire document
  */
 pub async fn select_all() {
-    imported::selectAll().await
+    imported::selectAll().await.unwrap()
 }
 /**
  * Increase indentation of the current line or selection
  */
 pub async fn indent_more() {
-    imported::indentMore().await
+    imported::indentMore().await.unwrap()
 }
 /**
  * Decrease indentation of the current line or selection
  */
 pub async fn indent_less() {
-    imported::indentLess().await
+    imported::indentLess().await.unwrap()
 }
 /**
  * Comment or uncomment the current line in the editor
  */
 pub async fn toggle_comment() {
-    imported::toggleComment().await
+    imported::toggleComment().await.unwrap()
 }
 pub async fn move_line_up() {
-    imported::moveLineUp().await
+    imported::moveLineUp().await.unwrap()
 }
 pub async fn move_line_down() {
-    imported::moveLineDown().await
+    imported::moveLineDown().await.unwrap()
 }
 // Cursor motion syscalls (wrappers around @codemirror/commands functions)
 pub async fn cursor_char_left() {
-    imported::cursorCharLeft().await
+    imported::cursorCharLeft().await.unwrap()
 }
 pub async fn cursor_char_right() {
-    imported::cursorCharRight().await
+    imported::cursorCharRight().await.unwrap()
 }
 pub async fn cursor_group_left() {
-    imported::cursorGroupLeft().await
+    imported::cursorGroupLeft().await.unwrap()
 }
 pub async fn cursor_group_right() {
-    imported::cursorGroupRight().await
+    imported::cursorGroupRight().await.unwrap()
 }
 pub async fn cursor_line_boundary_left() {
-    imported::cursorLineBoundaryLeft().await
+    imported::cursorLineBoundaryLeft().await.unwrap()
 }
 pub async fn cursor_line_boundary_right() {
-    imported::cursorLineBoundaryRight().await
+    imported::cursorLineBoundaryRight().await.unwrap()
 }
 pub async fn cursor_line_start() {
-    imported::cursorLineStart().await
+    imported::cursorLineStart().await.unwrap()
 }
 pub async fn cursor_line_end() {
-    imported::cursorLineEnd().await
+    imported::cursorLineEnd().await.unwrap()
 }
 pub async fn cursor_doc_start() {
-    imported::cursorDocStart().await
+    imported::cursorDocStart().await.unwrap()
 }
 pub async fn cursor_doc_end() {
-    imported::cursorDocEnd().await
+    imported::cursorDocEnd().await.unwrap()
 }
 pub async fn cursor_line_up() {
-    imported::cursorLineUp().await
+    imported::cursorLineUp().await.unwrap()
 }
 pub async fn cursor_line_down() {
-    imported::cursorLineDown().await
+    imported::cursorLineDown().await.unwrap()
 }
 pub async fn cursor_page_up() {
-    imported::cursorPageUp().await
+    imported::cursorPageUp().await.unwrap()
 }
 pub async fn cursor_page_down() {
-    imported::cursorPageDown().await
+    imported::cursorPageDown().await.unwrap()
 }
 
 // Selection-extending motions
 pub async fn select_char_left() {
-    imported::selectCharLeft().await
+    imported::selectCharLeft().await.unwrap()
 }
 pub async fn select_char_right() {
-    imported::selectCharRight().await
+    imported::selectCharRight().await.unwrap()
 }
 pub async fn select_group_left() {
-    imported::selectGroupLeft().await
+    imported::selectGroupLeft().await.unwrap()
 }
 pub async fn select_group_right() {
-    imported::selectGroupRight().await
+    imported::selectGroupRight().await.unwrap()
 }
 pub async fn select_line_boundary_left() {
-    imported::selectLineBoundaryLeft().await
+    imported::selectLineBoundaryLeft().await.unwrap()
 }
 pub async fn select_line_boundary_right() {
-    imported::selectLineBoundaryRight().await
+    imported::selectLineBoundaryRight().await.unwrap()
 }
 pub async fn select_line_start() {
-    imported::selectLineStart().await
+    imported::selectLineStart().await.unwrap()
 }
 pub async fn select_line_end() {
-    imported::selectLineEnd().await
+    imported::selectLineEnd().await.unwrap()
 }
 pub async fn select_doc_start() {
-    imported::selectDocStart().await
+    imported::selectDocStart().await.unwrap()
 }
 pub async fn select_doc_end() {
-    imported::selectDocEnd().await
+    imported::selectDocEnd().await.unwrap()
 }
 pub async fn select_line_up() {
-    imported::selectLineUp().await
+    imported::selectLineUp().await.unwrap()
 }
 pub async fn select_line_down() {
-    imported::selectLineDown().await
+    imported::selectLineDown().await.unwrap()
 }
 pub async fn select_page_up() {
-    imported::selectPageUp().await
+    imported::selectPageUp().await.unwrap()
 }
 pub async fn select_page_down() {
-    imported::selectPageDown().await
+    imported::selectPageDown().await.unwrap()
 }
 
 // Delete
 pub async fn delete_char_backward() {
-    imported::deleteCharBackward().await
+    imported::deleteCharBackward().await.unwrap()
 }
 pub async fn delete_char_forward() {
-    imported::deleteCharForward().await
+    imported::deleteCharForward().await.unwrap()
 }
 pub async fn delete_group_backward() {
-    imported::deleteGroupBackward().await
+    imported::deleteGroupBackward().await.unwrap()
 }
 pub async fn delete_group_forward() {
-    imported::deleteGroupForward().await
+    imported::deleteGroupForward().await.unwrap()
 }
 pub async fn delete_line_boundary_backward() {
-    imported::deleteLineBoundaryBackward().await
+    imported::deleteLineBoundaryBackward().await.unwrap()
 }
 pub async fn delete_line_boundary_forward() {
-    imported::deleteLineBoundaryForward().await
+    imported::deleteLineBoundaryForward().await.unwrap()
 }
 pub async fn transpose_chars() {
-    imported::transposeChars().await
+    imported::transposeChars().await.unwrap()
 }
 
 // Enter: accepts completion if popup open, else inserts newline
 pub async fn insert_newline() {
-    imported::insertNewline().await
+    imported::insertNewline().await.unwrap()
 }
 
 // Completion popup
 pub async fn accept_completion() -> bool {
-    imported::acceptCompletion().await
+    imported::acceptCompletion().await.unwrap()
 }
 pub async fn start_completion() {
-    imported::startCompletion().await
+    imported::startCompletion().await.unwrap()
 }
 pub async fn close_completion() {
-    imported::closeCompletion().await
+    imported::closeCompletion().await.unwrap()
 }
 
 // Vim-mode specific syscalls
@@ -811,13 +830,13 @@ pub async fn close_completion() {
  * @param exCommand the ex command to execute
  */
 pub async fn vim_ex(ex_command: &str) -> JsValue {
-    imported::vimEx(ex_command).await
+    imported::vimEx(ex_command).await.unwrap()
 }
 /**
  * Execute a vim config using the CodeMirror Vim Mode API
  */
 pub async fn configure_vim_mode() -> JsValue {
-    imported::configureVimMode().await
+    imported::configureVimMode().await.unwrap()
 }
 
 // Document editor specific syscalls
@@ -828,11 +847,11 @@ pub async fn configure_vim_mode() -> JsValue {
  * @param data data attached to the message
  */
 pub async fn send_message(typ: &str, data: Option<JsValue>) {
-    imported::sendMessage(typ, data).await
+    imported::sendMessage(typ, data).await.unwrap()
 }
 /**
  * Check if the editor is running on a mobile device
  */
 pub async fn is_mobile() -> bool {
-    imported::isMobile().await
+    imported::isMobile().await.unwrap()
 }

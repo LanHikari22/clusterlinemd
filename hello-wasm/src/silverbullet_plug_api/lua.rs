@@ -7,11 +7,8 @@ use wasm_bindgen::JsValue;
 
 use crate::{
     errors::JsValueTryConvertFromResult,
-    silverbullet_plug_api::types::space_lua::query_collection::{ASTContext, LuaBlock},
-    util::{
-        js_value_conv::{js_value_try_convert_from, JsValueTryConvertFrom},
-        ts_types::TSIntersect,
-    },
+    silverbullet_plug_api::types::space_lua::query_collection::LuaBlock,
+    util::js_value_conv::{js_value_try_convert_from, JsValueTryConvertFrom},
 };
 
 mod imported {
@@ -20,14 +17,11 @@ mod imported {
     #[wasm_bindgen(module = "@silverbulletmd/silverbullet/syscalls")]
     extern "C" {
         #[wasm_bindgen(js_namespace = "lua")]
-        pub async fn parse(code: &str) -> JsValue;
-
+        pub fn parse(code: &str) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "lua")]
-        pub async fn parseExpression(expression: &str) -> JsValue;
-
+        pub fn parseExpression(expression: &str) -> js_sys::Promise<JsValue>;
         #[wasm_bindgen(js_namespace = "lua")]
-        pub async fn evalExpression(expression: &str) -> JsValue;
-
+        pub fn evalExpression(expression: &str) -> js_sys::Promise<JsValue>;
     }
 }
 
@@ -38,13 +32,14 @@ where
 {
     imported::parse(code)
         .await
+        .unwrap()
         .pipe(|jv| js_value_try_convert_from(&jv))
 }
 
 pub async fn parse_expression(expression: &str) -> JsValue {
-    imported::parseExpression(expression).await
+    imported::parseExpression(expression).await.unwrap()
 }
 
 pub async fn eval_expression(expression: &str) -> JsValue {
-    imported::evalExpression(expression).await
+    imported::evalExpression(expression).await.unwrap()
 }

@@ -12,13 +12,13 @@ mod imported {
     #[wasm_bindgen(module = "@silverbulletmd/silverbullet/syscalls")]
     extern "C" {
         #[wasm_bindgen(js_namespace = "event")]
-        pub async fn dispatchEvent(
+        pub fn dispatchEvent(
             eventName: &str,
             data: JsValue,
             timeout: Option<f64>,
-        ) -> Vec<JsValue>;
+        ) -> js_sys::Promise<Vec<JsValue>>;
         #[wasm_bindgen(js_namespace = "event")]
-        pub async fn listEvents() -> Vec<String>;
+        pub fn listEvents() -> js_sys::Promise<Vec<String>>;
     }
 }
 
@@ -36,12 +36,14 @@ pub async fn dispatch_event(
     data: JsValue,
     opt_timeout: Option<f64>,
 ) -> Vec<JsValue> {
-    imported::dispatchEvent(event_name, data, opt_timeout).await
+    imported::dispatchEvent(event_name, data, opt_timeout)
+        .await
+        .unwrap()
 }
 /**
  * List all events currently registered (listened to) on the SilverBullet event bus.
  * @returns an array of event names
  */
 pub async fn list_events() -> Vec<String> {
-    imported::listEvents().await
+    imported::listEvents().await.unwrap()
 }

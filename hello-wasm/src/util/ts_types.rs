@@ -4,6 +4,7 @@ pub struct TSIntersect<L, R> {
     pub right: R,
 }
 
+#[allow(dead_code)]
 pub enum TSNullable<T> {
     TSNotNull(T),
     TSNull,

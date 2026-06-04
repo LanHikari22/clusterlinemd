@@ -41,7 +41,7 @@ pub enum AssetEncoding {
     Dataurl,
 }
 
-#[derive(strum::EnumString)]
+#[derive(strum::EnumString, Debug)]
 #[strum(serialize_all = "snake_case")]
 pub enum ReadWriteStatus {
     /// Read-only
@@ -50,6 +50,7 @@ pub enum ReadWriteStatus {
     Rw,
 }
 
+#[derive(Debug)]
 pub struct FileMeta {
     name: String,
     /// created through assets.getMtime, which represents it through

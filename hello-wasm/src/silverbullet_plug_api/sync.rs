@@ -9,24 +9,12 @@ mod imported {
 
     #[wasm_bindgen(module = "@silverbulletmd/silverbullet/syscalls")]
     extern "C" {
-        /**
-         * Checks if an initial sync has completed
-         */
         #[wasm_bindgen(js_namespace = "sync")]
-        pub async fn hasInitialSyncCompleted() -> bool;
-
-        /**
-         * Syncs a file immediately. Sync would happen automatically, but this prioritizes the file.
-         * @param path the path to the file to sync
-         */
+        pub fn hasInitialSyncCompleted() -> js_sys::Promise<bool>;
         #[wasm_bindgen(js_namespace = "sync")]
-        pub async fn performFileSync(path: &str);
-
-        /**
-         * Performs an immediate full sync.
-         */
+        pub fn performFileSync(path: &str) -> js_sys::Promise<()>;
         #[wasm_bindgen(js_namespace = "sync")]
-        pub async fn performSpaceSync() -> f64;
+        pub fn performSpaceSync() -> js_sys::Promise<f64>;
     }
 }
 
@@ -34,7 +22,7 @@ mod imported {
  * Checks if an initial sync has completed
  */
 pub async fn has_initial_sync_completed() -> bool {
-    imported::hasInitialSyncCompleted().await
+    imported::hasInitialSyncCompleted().await.unwrap()
 }
 
 /**
@@ -42,12 +30,12 @@ pub async fn has_initial_sync_completed() -> bool {
  * @param path the path to the file to sync
  */
 pub async fn perform_file_sync(path: &str) {
-    imported::performFileSync(path).await
+    imported::performFileSync(path).await.unwrap()
 }
 
 /**
  * Performs an immediate full sync.
  */
 pub async fn perform_space_sync() -> f64 {
-    imported::performSpaceSync().await
+    imported::performSpaceSync().await.unwrap()
 }
