@@ -78,4 +78,23 @@ pub enum Either<L, R> {
     Right(R),
 }
 
+#[derive(Debug)]
+pub struct Then<B, A> {
+    pub before: B,
+    pub after: A,
+}
+
 pub type Unit = ();
+
+#[derive(Debug)]
+pub struct Mark<T> {
+    _phantom: std::marker::PhantomData<T>
+}
+
+impl<T> Mark<T> {
+    pub fn new() -> Self {
+        Mark {
+            _phantom: std::marker::PhantomData,
+        }
+    }
+}

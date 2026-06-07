@@ -256,9 +256,9 @@ pub struct PageMeta {
     pub created: SBDateTime,
     /// This is created by localDateString in the silverbullet codebase
     pub last_modified: SBDateTime,
-    perm: ReadWriteStatus,
-    opt_last_opened: Option<u64>,
-    opt_page_decoration: Option<PageDecoration>,
+    pub perm: ReadWriteStatus,
+    pub opt_last_opened: Option<u64>,
+    pub opt_page_decoration: Option<PageDecoration>,
 }
 
 impl std::convert::TryFrom<&JsValue> for PageMeta {
@@ -388,6 +388,7 @@ impl JsValueTryConvertFrom for SyscallMeta {
 /// Corresponds to `Path` in @silverbulletmd/silverbullet/plug-api/lib/ref.ts
 ///
 /// Possible values are "" or "{nonempty string}.{nonempty string}".
+#[derive(Debug)]
 pub struct SBPath {
     pub data: String,
     _private: (), // prevent others from direct construction

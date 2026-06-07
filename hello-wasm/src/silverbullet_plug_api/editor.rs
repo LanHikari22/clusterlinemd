@@ -351,9 +351,9 @@ pub async fn save() {
 
 /**
  * Navigates to the specified page reference
- * @param pageRef the page reference to navigate to
- * @param replaceState whether to replace the current history state in the browser history
- * @param newWindow whether to open the page in a new window
+ * @param _ref the page reference to navigate to
+ * @param replace_state whether to replace the current history state in the browser history
+ * @param new_window whether to open the page in a new window
  */
 pub async fn navigate(_ref: Either<Ref, &str>, replace_state: bool, new_window: bool) {
     imported::navigate(
