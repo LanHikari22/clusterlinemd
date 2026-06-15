@@ -367,7 +367,7 @@ pub async fn navigate(_ref: Either<Ref, &str>, replace_state: bool, new_window: 
 
 /**
  * Opens the page navigator
- * @param mode the mode to open the navigator in
+ * @param mode the mode to open the navigator in: "page", "meta", "document" or "all".
  */
 pub async fn open_page_navigator(mode: &str) {
     imported::openPageNavigator(mode).await.unwrap()

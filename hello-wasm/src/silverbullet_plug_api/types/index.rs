@@ -137,6 +137,7 @@ pub enum NotificationType {
     Warning,
 }
 
+#[derive(Debug)]
 pub struct PageDecoration {
     pub opt_prefix: Option<String>,
     pub css_classes: Vec<String>,
@@ -165,6 +166,7 @@ impl JsValueTryConvertFrom for PageDecoration {
 }
 
 /// YYYY-MM-DDThh:mm:ss.sss
+#[derive(Debug)]
 pub struct SBDateTime {
     pub year: u32,
     pub month: FinU32NzInc<12>,
@@ -250,6 +252,7 @@ impl std::fmt::Display for SBDateTime {
     }
 }
 
+#[derive(Debug)]
 pub struct PageMeta {
     pub name: String,
     /// This is created by localDateString in the silverbullet codebase

@@ -1,22 +1,52 @@
 import { editor } from "@silverbulletmd/silverbullet/syscalls";
 
 import wasmAsUtf8Array from "../hello-wasm/pkg/wasm_bytes.js";
-import { initSync, greet, make_note_link_absolute } from "../hello-wasm/pkg/hello_wasm.js";
+import {
+  initSync,
+  greet,
+  make_note_link_absolute,
+  copy_current_page_url,
+  open_mainnote_archived,
+  open_mainnote,
+  open_subnote_archived,
+  open_subnote,
+} from "../hello-wasm/pkg/hello_wasm.js";
+
+export async function ts_open_subnote() {
+  initSync({ module: wasmAsUtf8Array });
+  await open_subnote();
+}
+
+export async function ts_open_subnote_archived() {
+  initSync({ module: wasmAsUtf8Array });
+  await open_subnote_archived();
+}
+
+export async function ts_open_mainnote() {
+  initSync({ module: wasmAsUtf8Array });
+  await open_mainnote();
+}
+
+export async function ts_open_mainnote_archived() {
+  initSync({ module: wasmAsUtf8Array });
+  await open_mainnote_archived();
+}
+
+export async function ts_copy_current_page_url() {
+  initSync({ module: wasmAsUtf8Array });
+  await copy_current_page_url();
+}
 
 export async function ts_make_note_link_absolute() {
   initSync({ module: wasmAsUtf8Array });
-
-  await editor.flashNotification("(3) Command");
-
   await make_note_link_absolute();
 }
 
 export async function helloWorld() {
   // await editor.flashNotification("(0) Command: helloWorld");
-  console.log("(1) Command: helloWorld");
+  // console.log("(1) Command: helloWorld");
 
   initSync({ module: wasmAsUtf8Array });
-
   await greet();
 }
 

@@ -1,23 +1,22 @@
 mod errors;
 mod silverbullet_plug_api;
 mod util;
+mod plug;
+
+use std::collections::HashMap;
 
 use tap::prelude::*;
 
 use wasm_bindgen::prelude::*;
 
 use crate::{
-    errors::{inv, oinv},
-    silverbullet_plug_api::{
+    errors::{inv, oinv}, plug::{cluster::index_space_for_clusters, sbmarkdown::{NoteUrl, NoteUrlTokenTree}}, silverbullet_plug_api::{
         editor::{self, flash_notification},
         space,
         types::index::NotificationType,
-    },
-    util::{
-        logging::console_log,
-        scan::{scan_at_a_substr, NoteUrl, NoteUrlTokenTree},
-        util::set_panic_hook,
-    },
+    }, util::{
+        basic_types::Either, js_value_conv::js_value_try_convert_to, logging::console_log, scan::scan_at_a_substr, util::set_panic_hook
+    }
 };
 
 // -------------------------------------------------------------------------------------------------
@@ -25,10 +24,59 @@ use crate::{
 // -------------------------------------------------------------------------------------------------
 
 #[wasm_bindgen]
-pub async fn greet() {
-    init();
+pub async fn open_mainnote() {
+    flash_notification("(4) TODO", NotificationType::Warning).await;
 
-    flash_notification("(0) Hi Rust!", NotificationType::Info).await;
+    let (records, sus_paths) = index_space_for_clusters().await;
+
+    if sus_paths.len() != 0 {
+        flash_notification("Invalid clusters detected. See console.", NotificationType::Warning).await;
+
+        for (i, sus_path) in sus_paths.iter().enumerate() {
+            let s = sus_path.to_string_lossy();
+            console_log(&format!("{i}: Invalid Cluster: {s}"));
+        }
+    }
+
+    for (i, record) in records.iter().enumerate() {
+        console_log(&format!("{i} record: {record:?}"));
+    }
+
+    // editor::open_search_panel().await;
+    // editor::open_page_navigator("page").await;
+
+    let mut change_map: HashMap<String, JsValue> = HashMap::new();
+    change_map.insert("type".to_owned(), "start-navigate".into());
+    change_map.insert("mode".to_owned(), "page".into());
+    editor::dispatch(inv(js_value_try_convert_to(change_map))).await;
+}
+
+#[wasm_bindgen]
+pub async fn open_subnote() {
+    flash_notification("(0) TODO", NotificationType::Warning).await;
+}
+
+#[wasm_bindgen]
+pub async fn open_subnote_archived() {
+    flash_notification("(0) TODO", NotificationType::Warning).await;
+}
+
+#[wasm_bindgen]
+pub async fn open_mainnote_archived() {
+    flash_notification("(0) TODO", NotificationType::Warning).await;
+}
+
+#[wasm_bindgen]
+pub async fn copy_current_page_url() {
+    let opt_pm = editor::get_current_page_meta().await;
+    if opt_pm.is_none() {
+        flash_notification("Not currently in a *.md file", NotificationType::Error).await;
+        return;
+    }
+    let pm = oinv(opt_pm);
+    console_log(&format!("pm: {pm:?}"));
+
+    editor::copy_to_clipboard(Either::Left(&pm.name)).await;
 }
 
 #[wasm_bindgen]
@@ -50,7 +98,7 @@ pub async fn make_note_link_absolute() {
     }
     let (i, l, expr) = inv(res_scan);
     let note_url: NoteUrl = (expr, &line[i..]).into();
-    console_log(&format!("note_url: {note_url:?}"));
+    // console_log(&format!("note_url: {note_url:?}"));
 
     let all_page_names = space::list_pages()
         .await
@@ -103,6 +151,13 @@ pub async fn make_note_link_absolute() {
         NotificationType::Info,
     )
     .await;
+}
+
+#[wasm_bindgen]
+pub async fn greet() {
+    init();
+
+    flash_notification("(0) Hi Rust!", NotificationType::Info).await;
 }
 
 // -------------------------------------------------------------------------------------------------

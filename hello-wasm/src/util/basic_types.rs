@@ -25,6 +25,7 @@ impl U32Nz {
 }
 
 /// Numbers 0 to m, non-inclusive.
+#[derive(Debug)]
 pub struct FinU32<const M: u32> {
     pub data: u32,
     _private: (),
@@ -57,6 +58,7 @@ impl<const M: u32> FinU32Nz<M> {
 }
 
 /// Numbers 1 to m, inclusive.
+#[derive(Debug)]
 pub struct FinU32NzInc<const M: u32> {
     pub data: u32,
     _private: (),

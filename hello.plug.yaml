@@ -1,9 +1,29 @@
 name: hello
 functions:
+  open_mainnote_archived:
+    path: src/hello.ts:ts_open_mainnote_archived
+    command:
+      name: "Clusterline: Open Mainnote (Archived)"
+  open_mainnote:
+    path: src/hello.ts:ts_open_mainnote
+    command:
+      name: "Clusterline: Open Mainnote"
+  open_subnote_archived:
+    path: src/hello.ts:ts_open_subnote_archived
+    command:
+      name: "Clusterline: Open Subnote (Archived)"
+  open_subnote:
+    path: src/hello.ts:ts_open_subnote
+    command:
+      name: "Clusterline: Open Subnote"
+  copy_current_page_url:
+    path: src/hello.ts:ts_copy_current_page_url
+    command:
+      name: "Clusterline: Copy Current Page Space URL"
   make_note_link_absolute:
     path: src/hello.ts:ts_make_note_link_absolute
     command:
-      name: "Make note link absolute"
+      name: "Clusterline: Make note link absolute"
 
   helloWorld:
     path: src/hello.ts:helloWorld

@@ -98,6 +98,24 @@ error_set::error_set!(
         Fin32NzIncError{data: u32, m: u32 },
     }
 
+    // -----------------------------------------------------------------------------------------
+    // Module: ./plug/cluster.rs
+    // -----------------------------------------------------------------------------------------
+
+    ClusterlinePageRecordParseError := {
+        #[display("Expected valid Clusterline path format. Reason: {reason}")]
+        ClusterlineInvalidPathFormat{ _line: u32, reason: &'static str},
+        MainNoteNameNotClusterName,
+        InvalidYearRange,
+        InvalidYear(std::num::ParseIntError),
+    } || IndexedNameParseError
+
+    IndexedNameParseError := {
+        InvalidIndexedNameFormat,
+        InvalidIndexedNameIndex(std::num::ParseIntError),
+    }
+
+
 );
 
 /* ----------------------------------------------------------------------------------------- */
@@ -111,6 +129,9 @@ pub type JsValueTryConvertToResult<T> = Result<T, JsValueTryConvertToError>;
 /* ----------------------------------------------------------------------------------------- */
 /* Module: ./util/basic_types.rs */
 /* ----------------------------------------------------------------------------------------- */
+
+
+
 
 /* ----------------------------------------------------------------------------------------- */
 
